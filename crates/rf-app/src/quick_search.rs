@@ -1,12 +1,12 @@
 //! Quick search (Alt+Space by default): a small window over whatever app is in front that finds
-//! installed apps, files and folders (rustyfiles' name index), Chrome / Edge bookmarks, and
+//! installed apps, files and folders (lalu' name index), Chrome / Edge bookmarks, and
 //! offers a web search. A web address opens directly in the browser.
 //! A typed calculation is answered first (`calc.rs`; Enter copies). Enter
 //! opens, Ctrl+Enter shows the item in its folder, Shift+Enter previews it with DirectLook, Esc
 //! closes. What is opened often comes first, and what was chosen
 //! for the same typed letters before comes first of all ("En iyi eşleşme": see `Picks`).
 //!
-//! The hotkey is registered by the running rustyfiles (`rf_win::hotkey`); with "keep running in
+//! The hotkey is registered by the running lalu (`rf_win::hotkey`); with "keep running in
 //! the background" on it works while no window is open.
 
 use std::collections::HashMap;
@@ -28,7 +28,7 @@ use crate::theme::{self, Palette};
 
 /// The shortcut editor records into the quick-search hotkey under this name (keymap_editor).
 pub const CAPTURE_ACTION: &str = "@quick-search";
-/// `rustyfiles.exe --quick-search` opens it too (in the running rustyfiles).
+/// `lalu.exe --quick-search` opens it too (in the running lalu).
 pub const LAUNCH_ARG: &str = "--quick-search";
 
 const WIDTH: f32 = 680.;
@@ -62,19 +62,19 @@ static HELD: Mutex<Option<(Option<String>, Option<rf_win::hotkey::HotkeyError>)>
 
 static NO_HOTKEY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// A side copy of rustyfiles (the taskbar preview) must not take the user's hotkey.
+/// A side copy of lalu (the taskbar preview) must not take the user's hotkey.
 pub fn disable_hotkey() {
     NO_HOTKEY.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// This process registers the hotkey: the one rustyfiles (not DirectLook, not a test copy). `RUSTYFILES_QUICK_HOTKEY=1` lets a test
+/// This process registers the hotkey: the one lalu (not DirectLook, not a test copy). `LALU_QUICK_HOTKEY=1` lets a test
 /// copy hold it like the real one (a copy the user tries the next version with, while the installed app is not running); without it a
 /// test copy never takes the user's hotkey.
 pub(crate) fn hotkey_owner() -> bool {
-    let test_copy = std::env::var_os("RUSTYFILES_MULTI_INSTANCE").is_some() || std::env::var_os("RUSTYFILES_INSTANCE").is_some();
+    let test_copy = std::env::var_os("LALU_MULTI_INSTANCE").is_some() || std::env::var_os("LALU_INSTANCE").is_some();
     !crate::background::DIRECTLOOK_PROCESS.load(std::sync::atomic::Ordering::Relaxed)
         && !NO_HOTKEY.load(std::sync::atomic::Ordering::Relaxed)
-        && (!test_copy || std::env::var_os("RUSTYFILES_QUICK_HOTKEY").is_some())
+        && (!test_copy || std::env::var_os("LALU_QUICK_HOTKEY").is_some())
 }
 
 /// Apps, files and pages being started on other threads: the app does not quit under them
@@ -434,7 +434,7 @@ struct Usage {
     /// What was chosen for what was typed.
     picks: Picks,
     loaded: bool,
-    /// The dates of the two files when they were read: a file that another rustyfiles process has written since is read again.
+    /// The dates of the two files when they were read: a file that another lalu process has written since is read again.
     stamps: [Option<SystemTime>; 2],
 }
 
@@ -820,7 +820,7 @@ pub enum Target {
     /// The answer to a typed calculation (`calc.rs`): copied, never opened or remembered.
     Calc { result: String },
     /// The Recycle Bin (issue 3208): none of the search's sources stands for it, so it is offered
-    /// by its own name and opens in rustyfiles.
+    /// by its own name and opens in lalu.
     RecycleBin,
 }
 
@@ -1142,7 +1142,7 @@ pub(crate) fn search_files(query: &str, index_on: bool) -> FilesFound {
     let (used, lift) = lifts(query);
     let mut index_building = false;
     let status = rf_win::indexer::status();
-    // on in Settings but not started yet (it starts a few seconds after rustyfiles): coming
+    // on in Settings but not started yet (it starts a few seconds after lalu): coming
     let index_off = !index_on;
     if index_on && status.is_empty() {
         index_building = true;
@@ -1312,7 +1312,7 @@ pub fn toggle(cx: &mut App) {
         })
         .map(|d| d.id());
     // automated UI tests: shown without taking the foreground from the user
-    let test = std::env::var_os("RUSTYFILES_QUICK_SEARCH_NOACTIVATE").is_some();
+    let test = std::env::var_os("LALU_QUICK_SEARCH_NOACTIVATE").is_some();
     // Match the file manager's material and tint (issue 1796).
     let backdrop = cx.try_global::<Settings>().map_or(BackdropPref::Mica, Settings::backdrop_in_use);
     let black = theme::black_popups();
@@ -1540,7 +1540,7 @@ impl QuickSearch {
                 crate::look::ipc::send(crate::look::ipc::Msg::Show(path.clone(), crate::look::ShowOpts::default()), true);
             }
             (Target::Path { path, dir: true }, How::Open) => {
-                // a folder opens in rustyfiles
+                // a folder opens in lalu
                 let msg = path.display().to_string();
                 cx.defer(move |cx| crate::workspace::route_ipc(msg, cx));
             }
@@ -1786,7 +1786,7 @@ fn list_height(max_h: f32, notes: f32, titles: usize) -> f32 {
     (max_h - 61. - 31. - notes).min(ROW_H * LIST_ROWS + TITLE_H * titles as f32).max(ROW_H * 2.)
 }
 
-/// Small rustyfiles mark shown in the HyperSearch box so users know which app owns the Alt+Space overlay (issue 2295).
+/// Small lalu mark shown in the HyperSearch box so users know which app owns the Alt+Space overlay (issue 2295).
 fn hypersearch_logo() -> Option<AnyElement> {
     static LOGO: std::sync::OnceLock<Option<Arc<RenderImage>>> = std::sync::OnceLock::new();
     let img = LOGO.get_or_init(|| crate::brand::small_logo_image(40)).clone()?;
@@ -1795,7 +1795,7 @@ fn hypersearch_logo() -> Option<AnyElement> {
             .id("qs-brand")
             .flex_shrink_0()
             .opacity(0.85)
-            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("rustyfiles HyperSearch").build(w, cx))
+            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("lalu HyperSearch").build(w, cx))
             .child(gpui_kit::img(img).size(px(20.)).object_fit(ObjectFit::Contain))
             .into_any_element(),
     )
@@ -2172,7 +2172,7 @@ mod tests {
     #[test]
     fn pasted_file_and_folder_paths_find_the_exact_target_without_an_index() {
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let folder = std::env::temp_dir().join(format!("rustyfiles path test {} {stamp}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("lalu path test {} {stamp}", std::process::id()));
         let file = folder.join("sample image.png");
         std::fs::create_dir(&folder).unwrap();
         std::fs::write(&file, []).unwrap();

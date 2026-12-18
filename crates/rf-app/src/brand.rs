@@ -1,5 +1,5 @@
-//! rustyfiles' own look outside the interface: the wordmark (the logo beside the name, as outlines, from
-//! `assets/rustyfiles-wordmark.svg`, made by `tools/make_wordmark.py`) and the brand fonts (Bricolage Grotesque for words,
+//! lalu' own look outside the interface: the wordmark (the logo beside the name, as outlines, from
+//! `assets/lalu-wordmark.svg`, made by `tools/make_wordmark.py`) and the brand fonts (Bricolage Grotesque for words,
 //! Doto for the big numbers; `assets/fonts`, SIL OFL 1.1). The speed test card is drawn with them, and the About page shows the
 //! wordmark at its top. The fonts are read only by the card's SVG renderer, never loaded into the interface.
 
@@ -7,13 +7,13 @@ use std::sync::Arc;
 
 use gpui_kit::RenderImage;
 
-/// The wordmark's SVG: ink `#f2f0ec` for "rusty", ember for "files" and the logo's own colours.
-pub const WORDMARK: &str = include_str!("../assets/rustyfiles-wordmark.svg");
+/// The Lalu wordmark SVG uses theme-aware ink and the Lalu violet and mint palette.
+pub const WORDMARK: &str = include_str!("../assets/lalu-wordmark.svg");
 
-/// The small app mark SVG (used where a compact rustyfiles badge is needed, e.g. HyperSearch: issue 2295).
-pub const SMALL_LOGO: &str = include_str!("../assets/rustyfiles-small.svg");
+/// The small app mark SVG (used where a compact lalu badge is needed, e.g. HyperSearch: issue 2295).
+pub const SMALL_LOGO: &str = include_str!("../assets/lalu-small.svg");
 
-/// The ink the wordmark is made with (for a dark background).
+/// The wordmark ink used on dark backgrounds.
 pub const WORDMARK_INK: &str = "#f2f0ec";
 
 /// The fonts the card names: "Bricolage Grotesque 96pt" (SemiBold, headlines), "Bricolage Grotesque" (Regular, lines) and
@@ -73,7 +73,7 @@ pub fn wordmark_image(height_px: u32, ink: &str) -> Option<Arc<RenderImage>> {
     render_svg_image(&svg, height_px)
 }
 
-/// The small rustyfiles mark drawn `height_px` pixels tall (device pixels), ready for GPUI.
+/// The small lalu mark drawn `height_px` pixels tall (device pixels), ready for GPUI.
 pub fn small_logo_image(height_px: u32) -> Option<Arc<RenderImage>> {
     render_svg_image(SMALL_LOGO, height_px)
 }

@@ -1,6 +1,6 @@
 //! DirectLook programının girişi: ayrı süreç, kendi tek örnek borusu, kendi bildirim alanı simgesi.
-//! rustyfiles'tan iletiler (`ipc::Msg`) ve isteğe bağlı sistem geneli klavye kancasıyla çalışır.
-//! rustyfiles'ın `settings.toml`'undan yalnız dil ve temayı okur, hiç yazmaz.
+//! lalu'tan iletiler (`ipc::Msg`) ve isteğe bağlı sistem geneli klavye kancasıyla çalışır.
+//! lalu'ın `settings.toml`'undan yalnız dil ve temayı okur, hiç yazmaz.
 
 #[cfg(target_os = "linux")]
 use crate::gpui_platform_windows;
@@ -10,7 +10,7 @@ use super::config::LookSettings;
 use super::ipc::{Msg, ToApp, app_name};
 use super::{LookManager, ShowOpts};
 
-/// Açılış argümanları: `--msg <ileti>` (rustyfiles), `--look <yol> [top,pin]` (komut satırı),
+/// Açılış argümanları: `--msg <ileti>` (lalu), `--look <yol> [top,pin]` (komut satırı),
 /// `--background` (Windows'la başlama, ön ısıtma).
 pub fn parse_args(args: &[&str]) -> Msg {
     match args.first().copied() {
@@ -35,7 +35,7 @@ fn tray_labels() -> rf_win::tray::Labels {
     }
 }
 
-/// An arrow key: tells rustyfiles to move its selection by one (see `ToApp::Step`). Nothing happens when rustyfiles is not running
+/// An arrow key: tells lalu to move its selection by one (see `ToApp::Step`). Nothing happens when lalu is not running
 /// or the preview was not opened from it: it then has no list to step through.
 pub(crate) fn step(forward: bool) {
     std::thread::spawn(move || {
@@ -43,21 +43,21 @@ pub(crate) fn step(forward: bool) {
     });
 }
 
-/// Ayarlar sayfasını rustyfiles'ta açar (çalışmıyorsa başlatır).
+/// Ayarlar sayfasını lalu'ta açar (çalışmıyorsa başlatır).
 fn open_settings() {
     std::thread::spawn(|| {
         if rf_win::single_instance::send_to(&rf_win::single_instance::instance_name(), &ToApp::OpenSettings.encode()) {
             return;
         }
         if let Ok(me) = std::env::current_exe() {
-            let _ = std::process::Command::new(me.with_file_name("rustyfiles.exe")).arg("--settings=directlook").spawn();
+            let _ = std::process::Command::new(me.with_file_name("lalu.exe")).arg("--settings=directlook").spawn();
         }
     });
 }
 
-/// DirectLook's own icon: when its setting is on and rustyfiles has none (rustyfiles running in
-/// the background has one, with the settings in its menu): one icon, not two. `app_has_icon`: rustyfiles' icon is there now (its
-/// sign, `background::tray_sign`); the setting alone left no icon at all once rustyfiles had quit with background mode on.
+/// DirectLook's own icon: when its setting is on and lalu has none (lalu running in
+/// the background has one, with the settings in its menu): one icon, not two. `app_has_icon`: lalu' icon is there now (its
+/// sign, `background::tray_sign`); the setting alone left no icon at all once lalu had quit with background mode on.
 fn tray_wanted(own_setting: bool, app_has_icon: bool) -> bool {
     own_setting && !app_has_icon
 }
@@ -109,7 +109,7 @@ fn sync_tray(cx: &App) {
         rf_win::tray::hide();
     }
     if app_has_icon {
-        // one thread sleeps until rustyfiles' icon is gone (it quit, crashed, or background mode was turned off), then ours is
+        // one thread sleeps until lalu' icon is gone (it quit, crashed, or background mode was turned off), then ours is
         // looked at again; no polling
         static WAITING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
         if !WAITING.swap(true, std::sync::atomic::Ordering::AcqRel) {
@@ -150,7 +150,7 @@ fn handle(msg: Msg, cx: &mut App) {
         Msg::Close => LookManager::close(cx),
         Msg::Reload => {
             cx.set_global(LookSettings::load());
-            // rustyfiles' settings too: language, theme, and whether it has a tray icon
+            // lalu' settings too: language, theme, and whether it has a tray icon
             let settings = crate::settings::Settings::load();
             let explorer_theme_changed = cx.global::<crate::settings::Settings>().windows_file_explorer_theme != settings.windows_file_explorer_theme;
             cx.set_global(settings);
@@ -160,7 +160,7 @@ fn handle(msg: Msg, cx: &mut App) {
             sync_tray(cx);
         }
         Msg::Quit => {
-            // A standalone rustyfiles picker can send Quit as it hands back the save path.
+            // A standalone lalu picker can send Quit as it hands back the save path.
             if cx.default_global::<PngSaves>().request_quit() {
                 quit(cx);
             } else {
@@ -169,19 +169,19 @@ fn handle(msg: Msg, cx: &mut App) {
         }
         Msg::Wake => {}
         Msg::TrayAgain => sync_tray(cx),
-        // (with a preview on screen it stays: closing that preview finds rustyfiles gone and leaves then, issue 440)
+        // (with a preview on screen it stays: closing that preview finds lalu gone and leaves then, issue 440)
         Msg::ParentGone => {
             if !cx.global::<LookSettings>().stays_alone() && !LookManager::is_visible(cx) {
-                log::info!("look: the rustyfiles that started DirectLook has ended, and nothing else needs it: leaving");
+                log::info!("look: the lalu that started DirectLook has ended, and nothing else needs it: leaving");
                 handle(Msg::Quit, cx);
             }
         }
     }
 }
 
-/// The rustyfiles that started DirectLook (`--parent <pid>`, see `ipc::send`) is waited for on a thread of its own; when it ends,
+/// The lalu that started DirectLook (`--parent <pid>`, see `ipc::send`) is waited for on a thread of its own; when it ends,
 /// DirectLook leaves too unless it serves the whole system or shows a preview. Issue 440 made it leave when a preview closed with
-/// rustyfiles gone, but one that had shown nothing stayed for good after rustyfiles crashed or was ended (seven stayed behind seven
+/// lalu gone, but one that had shown nothing stayed for good after lalu crashed or was ended (seven stayed behind seven
 /// ended test copies, 2026-12-13).
 fn watch_parent(args: &[String], tx: futures::channel::mpsc::UnboundedSender<Msg>) {
     let Some(pid) = parent_of(args) else { return };
@@ -205,7 +205,7 @@ pub fn main() {
     rf_win::fp_guard::install();
     rf_win::shell::suppress_critical_error_dialogs();
     rf_win::thumbs::keep_gdiplus_alive();
-    // Into rustyfiles.log too, as the app's own lines (the file takes lines from several processes). WHY (issue 660): DirectLook has no
+    // Into lalu.log too, as the app's own lines (the file takes lines from several processes). WHY (issue 660): DirectLook has no
     // console, so its warnings went to a stderr nobody reads; "no audio-related lines in the log" while its sound failed to open.
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
         .target(env_logger::Target::Pipe(Box::new(crate::logfile::Tee::new())))
@@ -241,7 +241,7 @@ pub fn main() {
     gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         rf_win::shell::mark_ui_thread();
         gpui_kit::init(cx);
-        // rustyfiles'ın ayarları: yalnız dil, tema, tarih biçimi için okunur, asla yazılmaz
+        // lalu'ın ayarları: yalnız dil, tema, tarih biçimi için okunur, asla yazılmaz
         cx.set_global(crate::settings::Settings::load());
         if !rf_win::encoding::user_locale_is_turkish() {
             rf_core::textload::set_locale_hint(None);
@@ -256,7 +256,7 @@ pub fn main() {
                 let stays = cx.global::<LookSettings>().stays_alone();
                 std::thread::spawn(move || {
                     let told = rf_win::single_instance::send_to(&rf_win::single_instance::instance_name(), &ToApp::LookClosed.encode());
-                    // rustyfiles is gone and nothing else needs DirectLook (issue 440): it leaves too
+                    // lalu is gone and nothing else needs DirectLook (issue 440): it leaves too
                     if !told && !stays && let Some(tx) = AGAIN.get() {
                         let _ = tx.unbounded_send(Msg::Quit);
                     }
@@ -308,7 +308,7 @@ mod tests {
     use crate::look::ShowOpts;
     use crate::look::ipc::Msg;
 
-    /// The rustyfiles that started DirectLook is named after `--parent`, behind the message or `--background`; a start from Windows
+    /// The lalu that started DirectLook is named after `--parent`, behind the message or `--background`; a start from Windows
     /// or the command line has none, and the first argument still decides the message.
     #[test]
     fn the_parent_is_read_after_its_flag() {
@@ -332,8 +332,8 @@ mod tests {
     #[test]
     fn one_icon_in_the_notification_area_and_never_none() {
         use super::tray_wanted;
-        assert!(tray_wanted(true, false), "rustyfiles has no icon (it quit, or background mode is off): ours is there");
-        assert!(!tray_wanted(true, true), "rustyfiles' icon is there: not two");
+        assert!(tray_wanted(true, false), "lalu has no icon (it quit, or background mode is off): ours is there");
+        assert!(!tray_wanted(true, true), "lalu' icon is there: not two");
         assert!(!tray_wanted(false, false) && !tray_wanted(false, true), "turned off in DirectLook's settings");
     }
 

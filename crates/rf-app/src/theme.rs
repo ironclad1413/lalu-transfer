@@ -1,4 +1,4 @@
-//! rustyfiles palette: Windows 11 Fluent surfaces + SwiftUI-like softness
+//! lalu palette: Windows 11 Fluent surfaces + SwiftUI-like softness
 //! (rounded corners, gentle fills, calm secondary text).
 
 use gpui_kit::*;
@@ -65,7 +65,7 @@ fn hexa(c: u32, a: f32) -> Hsla {
 /// Windows' accent palette as last read (`None`: not read yet). Read again when Windows says it changed ([`follow_system_accent`]).
 static WINDOWS_ACCENT: std::sync::Mutex<Option<Option<rf_win::accent::AccentPalette>>> = std::sync::Mutex::new(None);
 
-/// The accent palette the app wears: the colour the user chose for rustyfiles (Settings > Appearance), else the user's Windows
+/// The accent palette the app wears: the colour the user chose for lalu (Settings > Appearance), else the user's Windows
 /// accent palette.
 fn system_accent() -> Option<rf_win::accent::AccentPalette> {
     match rf_win::accent::override_color() {
@@ -137,7 +137,7 @@ impl Palette {
     // selection is a quiet neutral fill plus an accent pill (see `selection_pill`), and the
     // accent is the user's own Windows accent color.
     pub fn light() -> Self {
-        let accent = system_accent().map(|a| a.dark1()).unwrap_or(0x005FB8);
+        let accent = system_accent().map(|a| a.dark1()).unwrap_or(0x705DE2);
         Self {
             dark: false,
             window_bg: hexa(0xF3F3F3, 0.30),
@@ -195,7 +195,7 @@ impl Palette {
     }
 
     pub fn dark() -> Self {
-        let accent = system_accent().map(|a| a.light2()).unwrap_or(0x60CDFF);
+        let accent = system_accent().map(|a| a.light2()).unwrap_or(0x9A88FF);
         Self {
             dark: true,
             // a neutral wash over Mica: keeps its depth but tames a strongly colored wallpaper

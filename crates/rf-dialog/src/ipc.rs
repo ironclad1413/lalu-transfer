@@ -1,4 +1,4 @@
-//! Inside the calling app: hand the request to rustyfiles and wait for the answer without
+//! Inside the calling app: hand the request to lalu and wait for the answer without
 //! freezing the app (its messages keep being pumped while the user picks).
 
 use std::ffi::c_void;
@@ -20,10 +20,10 @@ use windows::core::{HSTRING, PCWSTR};
 
 use crate::proto::{Request, Response};
 
-/// How long rustyfiles may take to pick up the request (a cold start is well under a second).
+/// How long lalu may take to pick up the request (a cold start is well under a second).
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
-/// The folder this DLL was loaded from (rustyfiles.exe sits next to it).
+/// The folder this DLL was loaded from (lalu.exe sits next to it).
 fn own_dir() -> Option<PathBuf> {
     unsafe {
         let mut m = HMODULE::default();
@@ -162,22 +162,22 @@ fn client_image(pipe: HANDLE) -> Option<PathBuf> {
 }
 
 /// Whether two paths name one file. Each is resolved first: Windows gives the client's image with every junction resolved, while the
-/// sidecar file keeps the path rustyfiles was started from, and a Scoop install starts it through `scoop\apps\rustyfiles\current`, a
+/// sidecar file keeps the path lalu was started from, and a Scoop install starts it through `scoop\apps\lalu\current`, a
 /// junction to the version's folder, so the two spellings never matched and every app got Windows' own dialog (issue 2173).
 fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
     let plain = |p: &std::path::Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf()).to_string_lossy().trim_start_matches(r"\\?\").to_string();
     plain(a).eq_ignore_ascii_case(&plain(b))
 }
 
-/// Whether `img` is the Microsoft Store edition's own program: `rustyfiles.exe` in a package of ours under `Program Files\WindowsApps`,
+/// Whether `img` is the Microsoft Store edition's own program: `lalu.exe` in a package of ours under `Program Files\WindowsApps`,
 /// a folder only Windows' installer writes. The Store edition starts through its launcher outside the package (crates/rf-launcher,
-/// `rustyfiles-open`), whose path is the one in the sidecar file, while the app that answers runs from the package's folder, which
+/// `lalu-open`), whose path is the one in the sidecar file, while the app that answers runs from the package's folder, which
 /// changes with every Store update (notes/design/2026-12-16-store-uninstall-safety.md).
 fn store_package_exe(img: &std::path::Path) -> bool {
     let Some(pf) = std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")) else { return false };
-    let prefix = format!(r"{}\WindowsApps\GelenMedya.rustyfiles_", std::path::Path::new(&pf).display()).to_lowercase();
+    let prefix = format!(r"{}\WindowsApps\GelenMedya.lalu_", std::path::Path::new(&pf).display()).to_lowercase();
     let img = img.to_string_lossy().trim_start_matches(r"\\?\").to_lowercase();
-    img.starts_with(&prefix) && img.ends_with(r"\rustyfiles.exe") && !img.contains(r"\..\")
+    img.starts_with(&prefix) && img.ends_with(r"\lalu.exe") && !img.contains(r"\..\")
 }
 
 #[cfg(test)]
@@ -185,14 +185,14 @@ mod tests {
     /// The same file through a junction (as Scoop's `current` folder is) is the same file; another file is not.
     /// The Store edition's program answers from its package's folder; a look-alike elsewhere does not.
     #[test]
-    fn only_rustyfiles_in_our_package_folder_is_the_store_edition() {
+    fn only_lalu_in_our_package_folder_is_the_store_edition() {
         let pf = std::path::PathBuf::from(std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")).unwrap());
-        let ours = pf.join(r"WindowsApps\GelenMedya.rustyfiles_1.3.0.0_x64__3p6vatfpyx9c6\rustyfiles.exe");
+        let ours = pf.join(r"WindowsApps\GelenMedya.lalu_1.3.0.0_x64__3p6vatfpyx9c6\lalu.exe");
         assert!(super::store_package_exe(&ours));
         assert!(super::store_package_exe(std::path::Path::new(&format!(r"\\?\{}", ours.display()))));
-        assert!(!super::store_package_exe(&pf.join(r"WindowsApps\Other.app_1.0.0.0_x64__x\rustyfiles.exe")));
-        assert!(!super::store_package_exe(&pf.join(r"WindowsApps\GelenMedya.rustyfiles_1.3.0.0_x64__3p6vatfpyx9c6\other.exe")));
-        assert!(!super::store_package_exe(std::path::Path::new(r"C:\Users\x\AppData\Local\WindowsApps\GelenMedya.rustyfiles_1\rustyfiles.exe")));
+        assert!(!super::store_package_exe(&pf.join(r"WindowsApps\Other.app_1.0.0.0_x64__x\lalu.exe")));
+        assert!(!super::store_package_exe(&pf.join(r"WindowsApps\GelenMedya.lalu_1.3.0.0_x64__3p6vatfpyx9c6\other.exe")));
+        assert!(!super::store_package_exe(std::path::Path::new(r"C:\Users\x\AppData\Local\WindowsApps\GelenMedya.lalu_1\lalu.exe")));
     }
 
     #[test]
@@ -200,13 +200,13 @@ mod tests {
         let root = std::env::temp_dir().join(format!("rf-dialog-junction-{}", std::process::id()));
         let real = root.join("1.2.1");
         std::fs::create_dir_all(&real).unwrap();
-        std::fs::write(real.join("rustyfiles.exe"), b"x").unwrap();
+        std::fs::write(real.join("lalu.exe"), b"x").unwrap();
         std::fs::write(real.join("other.exe"), b"y").unwrap();
         let link = root.join("current");
         let made = std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(&link).arg(&real).output().is_ok_and(|o| o.status.success());
         if made {
-            assert!(super::same_file(&real.join("rustyfiles.exe"), &link.join("rustyfiles.exe")));
-            assert!(!super::same_file(&real.join("other.exe"), &link.join("rustyfiles.exe")));
+            assert!(super::same_file(&real.join("lalu.exe"), &link.join("lalu.exe")));
+            assert!(!super::same_file(&real.join("other.exe"), &link.join("lalu.exe")));
         }
         let _ = std::fs::remove_dir(&link);
         let _ = std::fs::remove_dir_all(&root);
@@ -214,18 +214,18 @@ mod tests {
     }
 }
 
-/// Asks rustyfiles. `None`: it couldn't be reached or broke off (the caller shows Windows'
+/// Asks lalu. `None`: it couldn't be reached or broke off (the caller shows Windows'
 /// own dialog instead).
 pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
     static N: AtomicU32 = AtomicU32::new(0);
-    let name = format!(r"\\.\pipe\rustyfiles-pick-{}-{}-{}", unsafe { GetCurrentProcessId() }, N.fetch_add(1, Ordering::Relaxed), unguessable());
+    let name = format!(r"\\.\pipe\lalu-pick-{}-{}-{}", unsafe { GetCurrentProcessId() }, N.fetch_add(1, Ordering::Relaxed), unguessable());
     // next to the DLL (a dev build), or where the sidecar file says (the registered copy)
     let dir = own_dir()?;
-    let exe = Some(dir.join("rustyfiles.exe"))
+    let exe = Some(dir.join("lalu.exe"))
         .filter(|p| p.exists())
-        .or_else(|| std::fs::read_to_string(dir.join("rustyfiles-exe.txt")).ok().map(|s| PathBuf::from(s.trim())).filter(|p| p.exists()));
+        .or_else(|| std::fs::read_to_string(dir.join("lalu-exe.txt")).ok().map(|s| PathBuf::from(s.trim())).filter(|p| p.exists()));
     let Some(exe) = exe else {
-        crate::log(&format!("pick: no rustyfiles.exe found from {}", dir.display()));
+        crate::log(&format!("pick: no lalu.exe found from {}", dir.display()));
         return None;
     };
     unsafe {
@@ -246,7 +246,7 @@ pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
             return None;
         }
         let event = Handle(CreateEventW(None, true, false, None).ok()?);
-        // rustyfiles' window has to come to the front over this app
+        // lalu' window has to come to the front over this app
         let _ = AllowSetForegroundWindow(ASFW_ANY);
         if let Err(e) = std::process::Command::new(&exe).args(["--pick", &name]).spawn() {
             crate::log(&format!("pick: can't start {}: {e}", exe.display()));
@@ -259,7 +259,7 @@ pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
             Err(e) if e.code() == ERROR_PIPE_CONNECTED.to_hresult() => {}
             Err(e) if e.code() == ERROR_IO_PENDING.to_hresult() => {
                 if !pump_until(event.0, Some(CONNECT_TIMEOUT)) {
-                    crate::log("pick: rustyfiles didn't connect");
+                    crate::log("pick: lalu didn't connect");
                     // (the connect still holds `ov` on this stack, see `abandon`)
                     abandon(pipe.0, &ov);
                     return None;
@@ -268,12 +268,12 @@ pub fn pick(req: &Request, owner: HWND) -> Option<Response> {
             Err(_) => return None,
         }
         let _ = owner;
-        // only rustyfiles itself may answer (a private security report: another program that connected first could hand the app a
+        // only lalu itself may answer (a private security report: another program that connected first could hand the app a
         // forged answer)
         match client_image(pipe.0) {
             Some(img) if same_file(&img, &exe) || store_package_exe(&img) => {}
             other => {
-                crate::log(&format!("pick: the pipe's other end is not rustyfiles ({:?}); Windows' dialog instead", other));
+                crate::log(&format!("pick: the pipe's other end is not lalu ({:?}); Windows' dialog instead", other));
                 return None;
             }
         }

@@ -246,7 +246,7 @@ fn left_pin_added(pin: PinnedApp) -> Result<Changed, ownpins::ChangeError> {
 
 /// Makes a launcher of the left island from a dropped file: a shortcut as the taskbar's pins are read (its program and
 /// AppUserModelID are what a running window is matched by, so the launcher shows that its app runs and a click brings the window
-/// instead of starting a second copy), a program, or a folder (opened in rustyfiles). Any other file changes nothing.
+/// instead of starting a second copy), a program, or a folder (opened in lalu). Any other file changes nothing.
 fn add_left_path(path: &std::path::Path, is_dir: bool, name: String) -> Result<Changed, ownpins::ChangeError> {
     let is_link = !is_dir && path.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
     if is_link {
@@ -319,7 +319,7 @@ fn apply_desktop_virtual(kind: rf_core::desktop::virtuals::VirtualKind, name: St
     };
     let pin = OwnPin {
         name,
-        aumid: Some(format!("rustyfiles:virtual:{}", parsing.to_lowercase())),
+        aumid: Some(format!("lalu:virtual:{}", parsing.to_lowercase())),
         exe: None,
         launch,
         icon: IconRec::Shell { name: parsing },
@@ -342,7 +342,7 @@ fn desktop_path_pin(path: &std::path::Path, is_dir: bool, name: String) -> Resul
         let exe = std::env::current_exe().map_err(|e| ownpins::ChangeError::Disk(e.to_string()))?;
         let pin = OwnPin {
             name,
-            aumid: Some(format!("rustyfiles:folder:{}", path.to_string_lossy().to_lowercase())),
+            aumid: Some(format!("lalu:folder:{}", path.to_string_lossy().to_lowercase())),
             exe: None,
             launch: LaunchRec::Exe { path: exe, args: format!("\"{}\"", path.display()) },
             icon: IconRec::File { path: path.to_path_buf() },

@@ -1,4 +1,4 @@
-//! Inal Sans, the interface font rustyfiles carries inside its exe: Cal Sans UI 1.500 by Mark Davis (SIL OFL 1.1), renamed,
+//! Inal Sans, the interface font lalu carries inside its exe: Cal Sans UI 1.500 by Mark Davis (SIL OFL 1.1), renamed,
 //! turned into hinted TrueType and given one clean family name by inalterm (assets/fonts/InalSans-README.txt).
 //!
 //! WHY (2026-12-18): with Settings › Appearance › Font set to the installed "Cal Sans UI", small and bold text came out

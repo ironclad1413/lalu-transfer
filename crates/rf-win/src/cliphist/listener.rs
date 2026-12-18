@@ -118,7 +118,7 @@ pub fn start(on_item: impl Fn(Kept) + Send + 'static) -> anyhow::Result<Listener
     let st = State { on_item: Box::new(on_item), own: own.clone(), start, last_seen: crate::clipboard::sequence() };
     let thread = std::thread::Builder::new().name("rf-cliplisten".into()).spawn(move || unsafe {
         let hinst = GetModuleHandleW(None).unwrap_or_default();
-        let class = w!("RustyFilesClipListener");
+        let class = w!("LaluFileExplorerClipListener");
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(wndproc),

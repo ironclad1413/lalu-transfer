@@ -1,5 +1,5 @@
 //! The events of published calendars for the clock's panel (`cal_view.rs`): `Settings::dock_calendar_url`, one address per line (a
-//! Discord request, 2026-12-05: "Rustyfiles calendar sync with Google calendar"; discussion 3124: several feeds in the same panel:
+//! Discord request, 2026-12-05: "Lalu calendar sync with Google calendar"; discussion 3124: several feeds in the same panel:
 //! personal events, holidays and shared calendars each come as their own address). The text of each feed is fetched on a thread of
 //! its own at the start and every half hour, read with `rf_core::ical`, and kept in memory; a copy of the last good text of each feed
 //! stays beside the settings (`calendar.ics` for the first, `calendar-<hash>.ics` for the others) so the panel has the events from the
@@ -159,7 +159,7 @@ fn url_hash(url: &str) -> u64 {
 
 /// The cache is kept with a line naming a hash of its address on top, so that another address never shows the old calendar.
 fn tag(url: &str) -> String {
-    format!("X-RUSTYFILES-FEED:{:016x}", url_hash(url))
+    format!("X-LALU-FEED:{:016x}", url_hash(url))
 }
 
 /// The first feed keeps the cache file's old name, so a copy saved before several addresses still fits; the others get a file of

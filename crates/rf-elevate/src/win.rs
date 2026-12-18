@@ -200,7 +200,7 @@ fn other_tasks_left() -> bool {
     (1..=n).any(|i| {
         unsafe { tasks.get_Item(&VARIANT::from(i)) }
             .and_then(|t| unsafe { t.Name() })
-            .is_ok_and(|name| name.to_string().starts_with("rustyfiles helper "))
+            .is_ok_and(|name| name.to_string().starts_with("lalu helper "))
     })
 }
 
@@ -586,7 +586,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
     let line = |t: &str, a: &str| if a.is_empty() { t.to_string() } else { format!("{t} {a}") };
     let (title, text) = if russian {
         (
-            "rustyfiles — помощник администратора",
+            "lalu — помощник администратора",
             format!(
                 "Программа хочет изменить общий для всех пользователей ярлык \"{name}\".\n\nСейчас он запускает:\n{}\n\nТеперь будет запускать:\n{}\nРабочая папка: {dir}\n\nЭто изменение сделали вы? Если не уверены, нажмите «Нет».",
                 line(old_target, old_args),
@@ -595,7 +595,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
         )
     } else if turkish {
         (
-            "rustyfiles yönetici yardımcısı",
+            "lalu yönetici yardımcısı",
             format!(
                 "Tüm kullanıcıların kısayolu \"{name}\" değiştirilmek isteniyor.\n\nŞimdi başlattığı:\n{}\n\nBundan sonra başlatacağı:\n{}\nÇalışma klasörü: {dir}\n\nBu değişikliği siz mi yaptınız? Emin değilseniz Hayır'a basın.",
                 line(old_target, old_args),
@@ -604,7 +604,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
         )
     } else {
         (
-            "rustyfiles administrator helper",
+            "lalu administrator helper",
             format!(
                 "A program wants to change the shortcut \"{name}\", which all users share.\n\nIt starts now:\n{}\n\nIt would start from now on:\n{}\nStart in: {dir}\n\nDid you make this change? If you are not sure, choose No.",
                 line(old_target, old_args),
@@ -650,17 +650,17 @@ fn confirm_shared_delete(names: &[String]) -> bool {
     }
     let (title, text) = if russian {
         (
-            "rustyfiles — помощник администратора",
+            "lalu — помощник администратора",
             format!("Эти объекты с общего рабочего стола всех учётных записей будут удалены у всех и навсегда:\n{list}\n\nВы это запрашивали? Если не уверены, нажмите «Нет»."),
         )
     } else if turkish {
         (
-            "rustyfiles yönetici yardımcısı",
+            "lalu yönetici yardımcısı",
             format!("Bütün hesapların masaüstündeki şu öğeler herkes için kalıcı olarak silinecek:\n{list}\n\nBunu siz mi istediniz? Emin değilseniz Hayır'a basın."),
         )
     } else {
         (
-            "rustyfiles administrator helper",
+            "lalu administrator helper",
             format!("These items of the desktop every account shares will be deleted for everyone, for good:\n{list}\n\nDid you ask for this? If you are not sure, choose No."),
         )
     };

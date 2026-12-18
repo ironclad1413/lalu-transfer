@@ -83,7 +83,7 @@ pub mod dock {
     pub mod actions {
         use std::path::Path;
         pub(crate) fn show_in_folder_args(_path: &Path) -> Vec<String> { Vec::new() }
-        pub(crate) fn run_rustyfiles(_args: Vec<String>) {}
+        pub(crate) fn run_lalu(_args: Vec<String>) {}
     }
     pub mod side_card {
         use gpui_kit::*;
@@ -106,7 +106,7 @@ pub mod dock {
         pub fn cards() -> Vec<String> { Vec::new() }
     }
     pub mod control {
-        pub const APP: &str = "rustyfiles-dock";
+        pub const APP: &str = "lalu-dock";
         #[derive(Debug, Clone, PartialEq, Eq, Default)]
         pub struct MenuSettings;
         impl MenuSettings {
@@ -135,7 +135,7 @@ pub mod shell {
         pub mod args {
             use std::path::PathBuf;
             pub const ARG: &str = "--desktop-preview";
-            pub const ENV_DIR: &str = "RUSTYFILES_DESKTOP_DIR";
+            pub const ENV_DIR: &str = "LALU_DESKTOP_DIR";
             #[derive(Debug, Clone, Default)]
             pub struct PreviewArgs {
                 pub folder: Option<PathBuf>,
@@ -301,7 +301,7 @@ pub mod picker {
     use std::rc::Rc;
     use gpui_kit::component::input::InputState;
     use gpui_kit::*;
-    use rustyfiles_dialog::proto::{Mode, Request};
+    use lalu_dialog::proto::{Mode, Request};
     use crate::folder_view::FolderView;
     use crate::theme::Palette;
     use crate::workspace::Workspace;
@@ -342,10 +342,10 @@ pub mod update_splash {
 
 pub mod installer {
     use gpui_kit::*;
-    pub const APP_ID: &str = "com.rustyfiles.linux";
-    pub const REPO: &str = "https://github.com/gelenmedya/rustyfiles";
+    pub const APP_ID: &str = "com.lalu.linux";
+    pub const REPO: &str = "https://github.com/ironclad1413/lalu-transfer";
     pub const DONATE: &str = "https://www.buymeacoffee.com/ozerguzel";
-    pub const IMPORTANT_MARK: &str = "<!-- rustyfiles: important -->";
+    pub const IMPORTANT_MARK: &str = "<!-- lalu: important -->";
     pub fn window_app_id() -> &'static str { APP_ID }
 
     #[derive(Debug, Clone, PartialEq, Eq, Default)]

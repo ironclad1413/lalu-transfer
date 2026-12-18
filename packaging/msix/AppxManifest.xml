@@ -12,7 +12,7 @@
     "Open with" entries of the HyperDownload add-on.
   - File system: AppData (Roaming and Local) as a whole. A file manager copies, moves and edits the user's own files there (other
     programs' settings, mods, fonts...): those operations have to change the real files, not a private copy only this package sees.
-  What Windows is given to start is the launcher outside the package (rustyfiles-open.exe, crates/rf-launcher/src/open.rs): an
+  What Windows is given to start is the launcher outside the package (lalu-open.exe, crates/rf-launcher/src/open.rs): an
   uninstall runs none of our code, and the launcher puts everything back the first time Windows starts it after the package is gone
   (notes/design/2026-12-16-store-uninstall-safety.md). The Windows shell switch is hidden in this edition.
   Windows 10 has no per-location lists: it reads the two desktop6 switches in Properties instead (nothing virtualized there).
@@ -34,7 +34,7 @@
          Windows 11 takes the lists and ignores these -->
     <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
     <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
-    <DisplayName>rustyfiles</DisplayName>
+    <DisplayName>Lalu File Explorer</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <virtualization:RegistryWriteVirtualization>
@@ -46,7 +46,7 @@
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\shell</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\CLSID\{C0B4E2F3-BA21-4773-8DBA-335EC946EB8B}</virtualization:ExcludedKey>
-        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\rustyfiles.Archive</virtualization:ExcludedKey>
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\lalu.Archive</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\.zip\OpenWithProgids</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\.7z\OpenWithProgids</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\.rar\OpenWithProgids</virtualization:ExcludedKey>
@@ -60,7 +60,7 @@
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\.bz2\OpenWithProgids</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\.xz\OpenWithProgids</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Classes\.zst\OpenWithProgids</virtualization:ExcludedKey>
-        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\rustyfiles</virtualization:ExcludedKey>
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\lalu</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\RegisteredApplications</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run</virtualization:ExcludedKey>
         <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket</virtualization:ExcludedKey>
@@ -146,9 +146,9 @@
   </Resources>
 
   <Applications>
-    <Application Id="rustyfiles" Executable="rustyfiles.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="lalu" Executable="lalu.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="rustyfiles"
+        DisplayName="Lalu File Explorer"
         Description="A fast file manager for Windows, written in Rust."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -156,10 +156,10 @@
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
       </uap:VisualElements>
       <Extensions>
-        <!-- "rustyfiles" in Run, a terminal or a shortcut starts the packaged app -->
-        <uap3:Extension Category="windows.appExecutionAlias" Executable="rustyfiles.exe" EntryPoint="Windows.FullTrustApplication">
+        <!-- "lalu" in Run, a terminal or a shortcut starts the packaged app -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="lalu.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
-            <desktop:ExecutionAlias Alias="rustyfiles.exe" />
+            <desktop:ExecutionAlias Alias="lalu.exe" />
           </uap3:AppExecutionAlias>
         </uap3:Extension>
       </Extensions>

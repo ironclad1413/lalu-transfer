@@ -589,7 +589,7 @@ mod tests {
     }
 
     #[test]
-    fn calendar_labels_use_the_selected_rustyfiles_language() {
+    fn calendar_labels_use_the_selected_lalu_language() {
         assert_eq!(calendar_lang(crate::i18n::Lang::System), CalendarLocale::System);
         assert_eq!(calendar_lang(crate::i18n::Lang::Tr), CalendarLocale::Turkish);
         assert_eq!(calendar_lang(crate::i18n::Lang::En), CalendarLocale::English);
